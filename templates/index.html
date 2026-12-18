@@ -1,0 +1,50 @@
+<!doctype html>
+<title>AI Playlist</title>
+<link rel="stylesheet" href="/static/style.css">
+
+<h1>AI Playlist</h1>
+<p>Click an artist, tick the songs you like, then get suggestions.</p>
+
+<form method="post">
+  {% for artist in artists %}
+    <button type="button" class="artist" onclick="show({{ loop.index }})">{{ artist }}</button>
+  {% endfor %}
+
+  {% for artist, songs in artists.items() %}
+    <div class="songs" id="box{{ loop.index }}">
+      {% for song in songs %}
+        <label>
+          <input type="checkbox" name="liked" value="{{ song }} - {{ artist }}"
+                 {% if song + ' - ' + artist in liked %}checked{% endif %}>
+          {{ song }}
+        </label>
+      {% endfor %}
+    </div>
+  {% endfor %}
+
+  <button>Suggest songs</button>
+</form>
+
+<script>
+  function show(n) {
+    var box = document.getElementById("box" + n);
+    box.style.display = box.style.display == "block" ? "none" : "block";
+  }
+</script>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+{% if playlist %}
+  <h1>Your playlist</h1>
+  <table>
+    <tr><th>Song</th><th>Artist</th><th>Why</th><th></th></tr>
+    {% for song, artist, reason, link in playlist %}
+      <tr>
+        <td>{{ song }}</td>
+        <td>{{ artist }}</td>
+        <td class="reason">{{ reason }}</td>
+        <td><a class="play" href="{{ link }}" target="_blank">Play</a></td>
+      </tr>
+    {% endfor %}
+  </table>
+{% endif %}
